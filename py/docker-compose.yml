@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  mcp-server:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - API_KEY=${API_KEY:-secure-default-key}
+      - DATABASE_URL=postgresql://user:password@db:5432/appdb
+      - BASE_DIR=/app/data
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: '0.5'
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: appdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
